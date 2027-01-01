@@ -136,12 +136,16 @@ fun echomusicTheme(
       }
     }
 
-val activeShapes =
+  val activeShapes =
     when {
       isPs2Theme -> remember { ps2Shapes() }
       isCyberpunkTheme -> remember { cyberpunkShapes() }
       isNothingTheme -> remember { nothingShapes() }
-
+      else ->
+        MaterialTheme.shapes.copy(
+          extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+        )
+    }
 
   CompositionLocalProvider(
     LocalIsNothingTheme provides isNothingTheme,
