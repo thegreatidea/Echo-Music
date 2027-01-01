@@ -37,6 +37,7 @@ fun echomusicTheme(
   isMonochrome: Boolean = false,
   isNothingTheme: Boolean = false,
   isCyberpunkTheme: Boolean = false,
+  isPs2Theme: Boolean = false,  
   themeColor: Color = DefaultThemeColor,
   content: @Composable () -> Unit,
 ) {
@@ -66,15 +67,17 @@ fun echomusicTheme(
         }
       }
     }
-
   val useSystemDynamicColor =
     !isNothingTheme &&
       !isCyberpunkTheme &&
+      !isPs2Theme &&
       !isMonochrome &&
       (themeColor == DefaultThemeColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
 
   val baseColorScheme =
-    if (isCyberpunkTheme) {
+    if (isPs2Theme) {
+      remember { ps2ColorScheme() }
+    } else if (isCyberpunkTheme) {
       remember(darkTheme) { cyberpunkColorScheme(darkTheme) }
     } else if (isNothingTheme) {
       remember(darkTheme) { nothingColorScheme(darkTheme) }
@@ -105,9 +108,10 @@ fun echomusicTheme(
       darkTheme,
       isMonochrome,
       isNothingTheme,
+      isPs2Theme, 
       isCyberpunkTheme,
     ) {
-      if (!isNothingTheme && !isCyberpunkTheme && darkTheme && pureBlack) {
+      if (!isNothingTheme && !isCyberpunkTheme && !isPs2Theme && darkTheme && pureBlack) {
         baseColorScheme.pureBlack(true)
       } else {
         baseColorScheme
@@ -132,21 +136,20 @@ fun echomusicTheme(
       }
     }
 
-  val activeShapes =
+val activeShapes =
     when {
+      isPs2Theme -> remember { ps2Shapes() }
       isCyberpunkTheme -> remember { cyberpunkShapes() }
       isNothingTheme -> remember { nothingShapes() }
-      else ->
-        MaterialTheme.shapes.copy(
-          extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-        )
-    }
+
 
   CompositionLocalProvider(
     LocalIsNothingTheme provides isNothingTheme,
     LocalNothingTokens provides nothingTokens,
     LocalIsCyberpunkTheme provides isCyberpunkTheme,
     LocalCyberpunkTokens provides cyberpunkTokens,
+    LocalIsPs2Theme provides isPs2Theme,
+    LocalPs2Tokens provides Ps2Tokens(),
   ) {
     MaterialTheme(
       colorScheme = colorScheme,
