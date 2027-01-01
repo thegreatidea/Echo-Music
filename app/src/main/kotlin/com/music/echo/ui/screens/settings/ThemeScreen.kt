@@ -101,6 +101,11 @@ import echo.music.iad1tya.ui.theme.cyberpunk
 import echo.music.iad1tya.ui.theme.isCyberpunkTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
+import androidx.compose.foundation.layout.Spacer
+import echo.music.iad1tya.constants.IsPs2ThemeKey
+import echo.music.iad1tya.ui.theme.isPs2Theme
+import echo.music.iad1tya.ui.theme.ps2
+
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
 
@@ -117,6 +122,8 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
     rememberPreference(IsNothingThemeKey, defaultValue = false)
   val (isCyberpunkTheme, onCyberpunkThemeChange) =
     rememberPreference(IsCyberpunkThemeKey, defaultValue = false)
+  val (isPs2Theme, onPs2ThemeChange) =
+    rememberPreference(IsPs2ThemeKey, defaultValue = false)
 
   val onPureBlackChange: (Boolean) -> Unit = { enabled ->
     onPureBlackChangeRaw(enabled)
@@ -130,14 +137,19 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
   val handleColorSelection: (Color) -> Unit = { color ->
     onNothingThemeChange(false)
     onCyberpunkThemeChange(false)
+    onPs2ThemeChange(false)
     onMonochromeChange(false)
     onSelectedThemeColorChange(color.toArgb())
   }
+
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
   val isCyberpunk = MaterialTheme.isCyberpunkTheme
   val cyber = MaterialTheme.cyberpunk
+  val isPs2 = MaterialTheme.isPs2Theme
+  val ps2Tokens = MaterialTheme.ps2
+
 
   Scaffold(
     containerColor =
@@ -243,29 +255,33 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               modifier = Modifier.weight(1f),
               title = stringResource(R.string.theme_mode_cyberpunk),
               darkPreview = true,
-              isSelected = isCyberpunkTheme && darkMode != DarkMode.OFF,
+              isSelected = !isPs2Theme && isCyberpunkTheme && darkMode != DarkMode.OFF,
               onClick = {
                 onCyberpunkThemeChange(true)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.ON)
                 onPureBlackChange(true)
                 onMonochromeChange(false)
+                onPs2ThemeChange(false)
               },
             )
             CyberpunkThemeModeCard(
               modifier = Modifier.weight(1f),
               title = stringResource(R.string.theme_mode_cyberpunk_light),
               darkPreview = false,
-              isSelected = isCyberpunkTheme && darkMode == DarkMode.OFF,
+              isSelected = !isPs2Theme && isCyberpunkTheme && darkMode == DarkMode.OFF,
               onClick = {
                 onCyberpunkThemeChange(true)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.OFF)
                 onPureBlackChange(false)
                 onMonochromeChange(false)
+                onPs2ThemeChange(false)
               },
             )
           }
+                  
+
 
           Row(
             modifier = Modifier.fillMaxWidth(),
@@ -275,30 +291,50 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               modifier = Modifier.weight(1f),
               title = stringResource(R.string.theme_mode_nothing),
               darkPreview = true,
-              isSelected = !isCyberpunkTheme && isNothingTheme && darkMode != DarkMode.OFF,
+              isSelected =!isPs2Theme && !isCyberpunkTheme && isNothingTheme && darkMode != DarkMode.OFF,
               onClick = {
                 onCyberpunkThemeChange(false)
                 onNothingThemeChange(true)
                 onDarkModeChange(DarkMode.ON)
                 onPureBlackChange(true)
                 onMonochromeChange(false)
+                onPs2ThemeChange(false)
               },
             )
             NothingThemeModeCard(
               modifier = Modifier.weight(1f),
               title = stringResource(R.string.theme_mode_nothing_light),
               darkPreview = false,
-              isSelected = !isCyberpunkTheme && isNothingTheme && darkMode == DarkMode.OFF,
+              isSelected = !isPs2Theme && !isCyberpunkTheme && isNothingTheme && darkMode == DarkMode.OFF,
               onClick = {
                 onCyberpunkThemeChange(false)
                 onNothingThemeChange(true)
                 onDarkModeChange(DarkMode.OFF)
                 onPureBlackChange(false)
                 onMonochromeChange(false)
+                onPs2ThemeChange(false)
               },
             )
           }
-
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+          ) {
+            Ps2ThemeModeCard(
+              modifier = Modifier.weight(1f),
+              title = "PS2 BIOS",
+              isSelected = isPs2Theme,
+              onClick = {
+                onPs2ThemeChange(true)
+                onCyberpunkThemeChange(false)
+                onNothingThemeChange(false)
+                onDarkModeChange(DarkMode.ON)
+                onPureBlackChange(true)
+                onMonochromeChange(false)
+              },
+            )
+            Spacer(modifier = Modifier.weight(1f))
+          }
           Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -308,13 +344,14 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               title = stringResource(R.string.dark_theme_follow_system),
               icon = Icons.Rounded.BrightnessAuto,
               isSelected =
-                !isCyberpunkTheme && !isNothingTheme && darkMode == DarkMode.AUTO && !isMonochrome,
+                !isPs2Theme && !isCyberpunkTheme && !isNothingTheme && darkMode == DarkMode.AUTO && !isMonochrome,
               onClick = {
                 onCyberpunkThemeChange(false)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.AUTO)
                 onPureBlackChange(false)
                 onMonochromeChange(false)
+                onPs2ThemeChange(false)
               },
             )
             ThemeModeCard(
@@ -322,13 +359,14 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               title = "Light",
               icon = Icons.Rounded.LightMode,
               isSelected =
-                !isCyberpunkTheme && !isNothingTheme && darkMode == DarkMode.OFF && !isMonochrome,
+               !isPs2Theme && !isCyberpunkTheme && !isNothingTheme && darkMode == DarkMode.OFF && !isMonochrome,
               onClick = {
                 onCyberpunkThemeChange(false)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.OFF)
                 onPureBlackChange(false)
                 onMonochromeChange(false)
+                onPs2ThemeChange(false)
               },
             )
           }
@@ -341,6 +379,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               title = "Dark",
               icon = Icons.Rounded.DarkMode,
               isSelected =
+                !isPs2Theme &&
                 !isCyberpunkTheme &&
                   !isNothingTheme &&
                   darkMode == DarkMode.ON &&
@@ -352,19 +391,21 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                 onDarkModeChange(DarkMode.ON)
                 onPureBlackChange(false)
                 onMonochromeChange(false)
+                onPs2ThemeChange(false)
               },
             )
             ThemeModeCard(
               modifier = Modifier.weight(1f),
               title = "AMOLED",
               icon = Icons.Rounded.Contrast,
-              isSelected = !isCyberpunkTheme && !isNothingTheme && pureBlack && !isMonochrome,
+              isSelected = !isPs2Theme && !isCyberpunkTheme && !isNothingTheme && pureBlack && !isMonochrome,
               onClick = {
                 onCyberpunkThemeChange(false)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.ON)
                 onPureBlackChange(true)
                 onMonochromeChange(false)
+                onPs2ThemeChange(false)
               },
             )
           }
@@ -376,25 +417,27 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               modifier = Modifier.weight(1f),
               title = stringResource(R.string.theme_mode_monochrome),
               painter = painterResource(R.drawable.ic_monochrome_mode),
-              isSelected = !isCyberpunkTheme && !isNothingTheme && isMonochrome && !pureBlack,
+              isSelected =!isPs2Theme && !isCyberpunkTheme && !isNothingTheme && isMonochrome && !pureBlack,
               onClick = {
                 onCyberpunkThemeChange(false)
                 onNothingThemeChange(false)
                 onMonochromeChange(true)
                 onPureBlackChange(false)
+                onPs2ThemeChange(false)
               },
             )
             ThemeModeCard(
               modifier = Modifier.weight(1f),
               title = "Monochrome OLED",
               painter = painterResource(R.drawable.ic_monochrome_mode),
-              isSelected = !isCyberpunkTheme && !isNothingTheme && isMonochrome && pureBlack,
+              isSelected = !isPs2Theme && !isCyberpunkTheme && !isNothingTheme && isMonochrome && pureBlack,
               onClick = {
                 onCyberpunkThemeChange(false)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.ON)
                 onMonochromeChange(true)
                 onPureBlackChange(true)
+                onPs2ThemeChange(false)
               },
             )
           }
@@ -941,4 +984,73 @@ fun CustomColorSlider(
       )
     }
   }
+  @Composable
+private fun Ps2ThemeModeCard(
+  modifier: Modifier = Modifier,
+  title: String,
+  isSelected: Boolean,
+  onClick: () -> Unit,
+) {
+  val ps2 = MaterialTheme.ps2
+  val scale by
+    animateFloatAsState(
+      targetValue = if (isSelected) 1.02f else 1f,
+      animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+      label = "ps2CardScale",
+    )
+
+  Box(
+    modifier =
+      modifier
+        .graphicsLayer {
+          scaleX = scale
+          scaleY = scale
+        }
+        .clip(RoundedCornerShape(12.dp))
+        .background(ps2.surface1)
+        .border(
+          width = if (isSelected) 2.dp else 1.dp,
+          brush =
+            if (isSelected) Brush.horizontalGradient(listOf(ps2.accentCyan, ps2.accentBlue))
+            else Brush.horizontalGradient(listOf(ps2.border, ps2.border)),
+          shape = RoundedCornerShape(12.dp),
+        )
+        .clickable(onClick = onClick)
+        .padding(vertical = 22.dp, horizontal = 12.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    Column(
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier =
+          Modifier.clip(RoundedCornerShape(6.dp))
+            .background(ps2.canvas)
+            .border(1.dp, ps2.border, RoundedCornerShape(6.dp))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+      ) {
+        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(ps2.accentCyan))
+        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(ps2.accentBlue))
+        Text(
+          text = "BIOS",
+          fontSize = 11.sp,
+          fontWeight = FontWeight.Medium,
+          letterSpacing = 1.2.sp,
+          color = ps2.textPrimary,
+        )
+      }
+      Text(
+        text = title.uppercase(),
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 1.sp,
+        color = ps2.textPrimary,
+        maxLines = 1,
+      )
+    }
+  }
+}
 }
