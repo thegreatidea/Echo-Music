@@ -228,7 +228,7 @@ import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.echomusicTheme
 import echo.music.iad1tya.ui.theme.extractThemeColor
 import echo.music.iad1tya.ui.theme.isNothingTheme
-import echo.music.iad1tya.ui.theme.nothing
+import echo.music.iad1tya.ui.theme.ps2
 import echo.music.iad1tya.ui.utils.appBarScrollBehavior
 import echo.music.iad1tya.ui.utils.resetHeightOffset
 import echo.music.iad1tya.utils.SyncUtils
@@ -784,6 +784,12 @@ class MainActivity : ComponentActivity() {
         echo.music.iad1tya.constants.IsCyberpunkThemeKey,
         defaultValue = false,
       )
+    val isPs2Theme by
+      rememberPreference(
+        echo.music.iad1tya.constants.IsPs2ThemeKey,
+        defaultValue = false,
+      )
+  
     val pureBlack =
       remember(pureBlackEnabled, useDarkTheme, isNothingTheme, isCyberpunkTheme) {
         (pureBlackEnabled || isNothingTheme || isCyberpunkTheme) && useDarkTheme
@@ -797,18 +803,20 @@ class MainActivity : ComponentActivity() {
     var themeColor by
       rememberSaveable(stateSaver = ColorSaver) { mutableStateOf(selectedThemeColor) }
 
-    LaunchedEffect(
+  LaunchedEffect(
       playerConnection,
       enableAlbumArtThemeRecoloring,
       isEffectivelyPlaying,
       selectedThemeColor,
       isNothingTheme,
       isCyberpunkTheme,
+      isPs2Theme,
     ) {
       val connection = playerConnection
       if (
         isNothingTheme ||
           isCyberpunkTheme ||
+          isPs2Theme ||
           !enableAlbumArtThemeRecoloring ||
           !isEffectivelyPlaying ||
           connection == null
@@ -854,6 +862,7 @@ class MainActivity : ComponentActivity() {
       isMonochrome = isMonochrome,
       isNothingTheme = isNothingTheme,
       isCyberpunkTheme = isCyberpunkTheme,
+      isPs2Theme = isPs2Theme ,
       themeColor = themeColor,
     ) {
       val hapticHelper = rememberHapticHelper()
@@ -885,16 +894,19 @@ class MainActivity : ComponentActivity() {
       }
       val nothingTokens = MaterialTheme.nothing
       val cyberTokens = MaterialTheme.cyberpunk
+      val ps2Tokens = MaterialTheme.ps2
+      
       val scanlineModifier = if (isCyberpunkTheme) Modifier.cyberpunkScanlines() else Modifier
       BoxWithConstraints(
         modifier =
           Modifier.fillMaxSize()
             .background(
               when {
+                isPs2Theme -> ps2Tokens.canvas
                 isCyberpunkTheme -> cyberTokens.canvas
                 isNothingTheme -> nothingTokens.canvas
                 pureBlack -> Color.Black
-                else -> MaterialTheme.colorScheme.surface
+                else -> MaterialTheme.colorScheme.
               },
             )
             .then(scanlineModifier)
