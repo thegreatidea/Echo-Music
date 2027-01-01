@@ -42,6 +42,20 @@ object PlayerSliderColors {
         disabledThumbColor = tokens.accentRed,
       )
     }
+        if (MaterialTheme.isPs2Theme) {
+      val ps2 = MaterialTheme.ps2
+      return SliderDefaults.colors(
+        activeTrackColor = ps2.accentCyan,
+        activeTickColor = ps2.accentCyan,
+        inactiveTickColor = ps2.border,
+        thumbColor = ps2.textPrimary,
+        inactiveTrackColor = ps2.border,
+        disabledActiveTrackColor = ps2.accentCyan,
+        disabledInactiveTrackColor = ps2.border,
+        disabledThumbColor = ps2.textPrimary,
+      )
+    }
+
 
     val inactiveTrackColor =
       when (playerBackground) {
