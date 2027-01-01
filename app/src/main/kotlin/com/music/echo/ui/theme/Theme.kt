@@ -38,6 +38,7 @@ fun echomusicTheme(
   isNothingTheme: Boolean = false,
   isCyberpunkTheme: Boolean = false,
   isPs2Theme: Boolean = false,  
+  
   themeColor: Color = DefaultThemeColor,
   content: @Composable () -> Unit,
 ) {
