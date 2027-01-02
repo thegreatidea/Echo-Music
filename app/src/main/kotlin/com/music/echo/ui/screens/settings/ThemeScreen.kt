@@ -984,6 +984,7 @@ fun CustomColorSlider(
       )
     }
   }
+}
   @Composable
 private fun Ps2ThemeModeCard(
   modifier: Modifier = Modifier,
@@ -1052,5 +1053,4 @@ private fun Ps2ThemeModeCard(
       )
     }
   }
-}
 }
