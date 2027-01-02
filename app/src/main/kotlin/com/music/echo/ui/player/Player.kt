@@ -4297,32 +4297,39 @@ fun PlayerTopPill(
   val tokens = MaterialTheme.nothing
   val isCyberpunk = MaterialTheme.isCyberpunkTheme
   val cyber = MaterialTheme.cyberpunk
+  val isPs2 = MaterialTheme.isPs2Theme
+  val ps2 = MaterialTheme.ps2
   val pillContainerColor =
     when {
+      isPs2 -> ps2.surface2.copy(alpha = 0.58f)
       isCyberpunk -> cyber.surface1
       isNothing -> tokens.surface1
       else -> Color.Transparent
     }
   val pillBorderColor =
     when {
+      isPs2 -> ps2.accentCyan.copy(alpha = 0.45f)
       isCyberpunk -> cyber.glowBorder
       isNothing -> tokens.border
       else -> contentColor.copy(alpha = 0.28f)
     }
   val selectedBgColor =
     when {
+      isPs2 -> ps2.accentBlue.copy(alpha = 0.35f)
       isCyberpunk -> cyber.accentCyan.copy(alpha = 0.18f)
       isNothing -> tokens.surface2
       else -> Color.Transparent
     }
   val effectiveContentColor =
     when {
+      isPs2 -> ps2.accentCyan
       isCyberpunk -> cyber.accentCyan
       isNothing -> tokens.textPrimary
       else -> contentColor
     }
   val unselectedContentColor =
     when {
+      isPs2 -> ps2.textSecondary
       isCyberpunk -> cyber.textSecondary
       isNothing -> tokens.textSecondary
       else -> contentColor.copy(alpha = 0.65f)
@@ -4499,9 +4506,26 @@ private fun BestPartPill(
   val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
-  val pillContainerColor = if (isNothing) tokens.surface1 else Color.Transparent
-  val pillBorderColor = if (isNothing) tokens.border else contentColor.copy(alpha = 0.28f)
-  val effectiveContentColor = if (isNothing) tokens.textPrimary else contentColor
+  val isPs2 = MaterialTheme.isPs2Theme
+  val ps2 = MaterialTheme.ps2
+  val pillContainerColor =
+    when {
+      isPs2 -> ps2.surface2.copy(alpha = 0.58f)
+      isNothing -> tokens.surface1
+      else -> Color.Transparent
+    }
+  val pillBorderColor =
+    when {
+      isPs2 -> ps2.accentCyan.copy(alpha = 0.45f)
+      isNothing -> tokens.border
+      else -> contentColor.copy(alpha = 0.28f)
+    }
+  val effectiveContentColor =
+    when {
+      isPs2 -> ps2.accentCyan
+      isNothing -> tokens.textPrimary
+      else -> contentColor
+    }
 
   var bestPartMs by remember(songId) { mutableStateOf<Long?>(null) }
   LaunchedEffect(songId, durationMs, isLocal) {
