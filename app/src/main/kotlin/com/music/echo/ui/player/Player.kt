@@ -250,7 +250,11 @@ import echo.music.iad1tya.ui.theme.PlayerSliderColors
 import echo.music.iad1tya.ui.theme.cyberpunk
 import echo.music.iad1tya.ui.theme.isCyberpunkTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.Ps2OrbsBackground
+import echo.music.iad1tya.ui.theme.isPs2Theme
 import echo.music.iad1tya.ui.theme.nothing
+import echo.music.iad1tya.ui.theme.ps2
+import echo.music.iad1tya.ui.theme.ps2SapphireGlass
 import echo.music.iad1tya.ui.utils.ShowMediaInfo
 import echo.music.iad1tya.ui.utils.ShowOffsetDialog
 import echo.music.iad1tya.utils.PodcastProgress
@@ -363,21 +367,19 @@ fun BottomSheetPlayer(
   val nothingTokens = MaterialTheme.nothing
   val isCyberpunk = MaterialTheme.isCyberpunkTheme
   val cyberTokens = MaterialTheme.cyberpunk
+  val isPs2 = MaterialTheme.isPs2Theme
+  val ps2Tokens = MaterialTheme.ps2
   val playerBackgroundPref by
     rememberEnumPreference(
       key = PlayerBackgroundStyleKey,
       defaultValue = PlayerBackgroundStyle.GRADIENT,
     )
   val playerBackground =
-    if (isNothing || isCyberpunk) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
-  val playerButtonsStyle by
-    rememberEnumPreference(key = PlayerButtonsStyleKey, defaultValue = PlayerButtonsStyle.DEFAULT)
-
-  val isSystemInDarkTheme = isSystemInDarkTheme()
-  val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+    if (isNothing || isCyberpunk || isPs2) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
   val useDarkTheme =
-    remember(darkTheme, isSystemInDarkTheme, isNothing, nothingTokens.isDark, isCyberpunk, cyberTokens.isDark) {
+    remember(darkTheme, isSystemInDarkTheme, isNothing, nothingTokens.isDark, isCyberpunk, cyberTokens.isDark, isPs2) {
       when {
+        isPs2 -> true
         isCyberpunk -> cyberTokens.isDark
         isNothing -> nothingTokens.isDark
         darkTheme == DarkMode.AUTO -> isSystemInDarkTheme
@@ -388,11 +390,13 @@ fun BottomSheetPlayer(
   val dataSaverEnabled by
     rememberPreference(key = echo.music.iad1tya.constants.DataSaverEnabledKey, defaultValue = false)
   val enableCanvasPref by rememberPreference(CanvasThumbnailAnimationKey, defaultValue = false)
-  val enableCanvas = if (dataSaverEnabled || isEpisode || isNothing || isCyberpunk) false else enableCanvasPref
+  val enableCanvas = if (dataSaverEnabled || isEpisode || isNothing || isCyberpunk || isPs2) false else enableCanvasPref
 
   val shouldUseDarkButtonColors =
-    remember(playerBackground, useDarkTheme, isNothing, nothingTokens.isDark, isCyberpunk, cyberTokens.isDark) {
-      if (isCyberpunk) {
+    remember(playerBackground, useDarkTheme, isNothing, nothingTokens.isDark, isCyberpunk, cyberTokens.isDark, isPs2) {
+      if (isPs2) {
+        true
+      } else if (isCyberpunk) {
         cyberTokens.isDark
       } else if (isNothing) {
         nothingTokens.isDark
@@ -502,7 +506,9 @@ fun BottomSheetPlayer(
       val insetsController = WindowCompat.getInsetsController(window, window.decorView)
 
       val isLocal = mediaMetadata?.id?.isLocalMediaId() == true
-      if (isNothing) {
+      if (isPs2) {
+        insetsController.isAppearanceLightStatusBars = false
+      } else if (isNothing) {
         insetsController.isAppearanceLightStatusBars = !nothingTokens.isDark
       } else if (
         isLocal ||
@@ -535,6 +541,7 @@ fun BottomSheetPlayer(
   }
   val onBackgroundColor =
     when {
+      isPs2 -> ps2Tokens.textPrimary
       isNothing -> nothingTokens.textPrimary
       playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.secondary
       else -> MaterialTheme.colorScheme.onSurface
@@ -846,6 +853,7 @@ fun BottomSheetPlayer(
     animateColorAsState(
       targetValue =
         when {
+          isPs2 -> ps2Tokens.textPrimary
           isNothing -> nothingTokens.textPrimary
           isLocalMedia -> Color.White
           playerBackground == PlayerBackgroundStyle.DEFAULT ->
@@ -859,6 +867,7 @@ fun BottomSheetPlayer(
     animateColorAsState(
       targetValue =
         when {
+          isPs2 -> ps2Tokens.canvas
           isNothing -> nothingTokens.canvas
           isLocalMedia -> Color.Black
           playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.surface
@@ -991,6 +1000,7 @@ fun BottomSheetPlayer(
 
   val (textButtonColor, iconButtonColor) =
     when {
+      isPs2 -> Pair(ps2Tokens.accentCyan, ps2Tokens.canvas)
       isNothing -> Pair(nothingTokens.textPrimary, nothingTokens.canvas)
       isLocalMedia ||
         playerBackground == PlayerBackgroundStyle.BLUR ||
@@ -1022,6 +1032,7 @@ fun BottomSheetPlayer(
   val (sideButtonContainerColor, sideButtonContentColor) =
     when {
       isNothing -> Pair(nothingTokens.surface1, nothingTokens.textPrimary)
+      isPs2 -> Pair(ps2Tokens.surface2.copy(alpha = 0.65f), ps2Tokens.textPrimary)
       playerButtonsStyle == PlayerButtonsStyle.DEFAULT ->
         Pair(Color.White.copy(alpha = 0.2f), Color.White)
       playerButtonsStyle == PlayerButtonsStyle.PRIMARY ->
@@ -1251,6 +1262,7 @@ fun BottomSheetPlayer(
   val bottomSheetBackgroundColor =
     when {
       isNothing -> nothingTokens.canvas
+      isPs2 -> ps2Tokens.canvas
       isLocalMedia -> Color.Black
       playerBackground in
         listOf(
@@ -1275,8 +1287,14 @@ fun BottomSheetPlayer(
         mediaMetadata?.thumbnailUrl
           ?: playerConnection.player.currentMediaItem?.mediaMetadata?.artworkUri?.toString()
       Box(modifier = Modifier.fillMaxSize().background(bottomSheetBackgroundColor)) {
-        if (!isNothing) {
-          when (playerBackground) {
+        if (isPs2) {
+          Ps2OrbsBackground(
+            modifier = Modifier
+              .fillMaxSize()
+              .graphicsLayer { alpha = backgroundAlphaProvider() }
+          )
+        } else if (!isNothing) {
+          when (playerBackground ) {
             PlayerBackgroundStyle.BLUR -> {
               AnimatedContent(
                 targetState = backgroundThumbnailUrl,
@@ -2525,8 +2543,19 @@ fun BottomSheetPlayer(
       }
 
       Spacer(Modifier.height(if (useNewPlayerDesign || isNothing) 24.dp else 20.dp))
+      val ps2GlassModifier =
+        if (isPs2) {
+          Modifier
+            .padding(horizontal = 12.dp)
+            .ps2SapphireGlass(ps2 = ps2Tokens, cornerRadius = 24.dp)
+            .padding(vertical = 14.dp)
+        } else {
+          Modifier
+        }
 
-      echo.music.iad1tya.ui.component.MixNextLine(
+      Column(modifier = ps2GlassModifier) {
+        echo.music.iad1tya.ui.component.MixNextLine(
+          // ... yahan se lekar poora Seekbar + Timestamps + AnimatedVisibility (Play/Pause buttons) is Column ke andar rahega
         status = mixStatus,
         currentId = mediaMetadata?.id,
         positionMs = sliderPosition ?: effectivePosition,
@@ -3799,6 +3828,7 @@ fun BottomSheetPlayer(
         }
       }
     }
+    }  
 
     when (LocalConfiguration.current.orientation) {
       Configuration.ORIENTATION_LANDSCAPE -> {
