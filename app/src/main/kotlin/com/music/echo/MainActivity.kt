@@ -907,7 +907,7 @@ class MainActivity : ComponentActivity() {
                 isCyberpunkTheme -> cyberTokens.canvas
                 isNothingTheme -> nothingTokens.canvas
                 pureBlack -> Color.Black
-                else -> MaterialTheme.colorScheme.
+                else -> MaterialTheme.colorScheme.surface
               },
             )
             .then(scanlineModifier)
