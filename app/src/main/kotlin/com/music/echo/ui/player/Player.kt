@@ -375,7 +375,13 @@ fun BottomSheetPlayer(
       defaultValue = PlayerBackgroundStyle.GRADIENT,
     )
   val playerBackground =
-    if (isNothing || isCyberpunk || isPs2) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
+  if (isNothing || isCyberpunk || isPs2) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
+  val playerButtonsStyle by
+  rememberEnumPreference(key = PlayerButtonsStyleKey, defaultValue = PlayerButtonsStyle.DEFAULT)
+
+  val isSystemInDarkTheme = isSystemInDarkTheme()
+  val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+
   val useDarkTheme =
     remember(darkTheme, isSystemInDarkTheme, isNothing, nothingTokens.isDark, isCyberpunk, cyberTokens.isDark, isPs2) {
       when {
